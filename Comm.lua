@@ -1,5 +1,6 @@
 ﻿local _, ns = ...
 
+local L = ns.L
 local PREFIX = ns.PREFIX
 local state = ns.state
 local Print = ns.Print
@@ -16,7 +17,7 @@ function ns.SendPing()
     state.lastPingTime = GetTime()
     local channel = IsInRaid() and "RAID" or "PARTY"
     C_ChatInfo.SendAddonMessage(PREFIX, "PING", channel)
-    Print("Sent version check to group...")
+    Print(L["Sent version check to group..."])
 end
 
 function ns.SendPong()
@@ -68,7 +69,7 @@ function ns.HandleAddonMessage(message, sender)
 
     elseif action == "PONG" then
         local name = Ambiguate(sender, "none")
-        state.activePlayers[name] = value or "Unknown"
+        state.activePlayers[name] = value or L["Unknown"]
 
     elseif action == "PERFORMED" then
         local measure, slot = select(2, strsplit(":", message))

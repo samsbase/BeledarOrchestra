@@ -1,5 +1,6 @@
 ﻿local _, ns = ...
 
+local L = ns.L
 local frame = ns.frame
 local state = ns.state
 local ui = ns.ui
@@ -53,7 +54,7 @@ SlashCmdList.BELEDARORCHESTRA = function(msg)
     elseif cmd == "measure" then
         local n = tonumber(rest)
         if not n then
-            Print("Usage: /conductor measure <1-25>")
+            Print(L["Usage: /conductor measure <1-25>"])
             return
         end
         ns.SetMeasure(n)
@@ -68,7 +69,7 @@ SlashCmdList.BELEDARORCHESTRA = function(msg)
     elseif cmd == "debug" then
         local observed, anyAura = ns.BuildObservedCounts()
         if not anyAura then
-            Print("No helpful auras on target")
+            Print(L["No helpful auras on target"])
             return
         end
         for spellId, count in pairs(observed) do
@@ -77,11 +78,11 @@ SlashCmdList.BELEDARORCHESTRA = function(msg)
         return
     elseif cmd == "slot" then
         local slot = ns.GetRaidSlotForPlayer()
-        Print("Computed slot: " .. tostring(slot or "nil"))
+        Print(L["Computed slot: %s"]:format(tostring(slot or "nil")))
         return
     end
 
-    Print("Commands: /conductor, /conductor show, /conductor hide, /conductor player, /conductor playershow, /conductor playerhide, /conductor measure <1-25>, /conductor reset, /conductor debug, /conductor slot")
+    Print(L["Commands: /conductor, /conductor show, /conductor hide, /conductor player, /conductor playershow, /conductor playerhide, /conductor measure <1-25>, /conductor reset, /conductor debug, /conductor slot"])
 end
 
 -- Event handler
@@ -132,7 +133,7 @@ frame:SetScript("OnEvent", function(_, event, ...)
                 end
             end
             BeledarOrchestraDB.SavedSets = newSets
-            Print("Migrated assignment sets to measure-based format.")
+            Print(L["Migrated assignment sets to measure-based format."])
         end
 
         C_ChatInfo.RegisterAddonMessagePrefix(PREFIX)
@@ -140,7 +141,7 @@ frame:SetScript("OnEvent", function(_, event, ...)
         ns.CreatePlayerUI()
         ns.SetMeasure(nil, true)
         ns.UpdatePlayerPanel()
-        ns.SetStatus("YELLOW", "No measure selected", {})
+        ns.SetStatus("YELLOW", L["No measure selected"], {})
 
     elseif event == "CHAT_MSG_ADDON" then
         local prefix, message, _, sender = ...

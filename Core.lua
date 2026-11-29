@@ -1,5 +1,7 @@
 ﻿local ADDON_NAME, ns = ...
 
+local L = ns.L
+
 -- Saved variables (initialized in ADDON_LOADED)
 BeledarOrchestraDB = BeledarOrchestraDB or {}
 
@@ -18,7 +20,7 @@ ns.ADDON_NAME = ADDON_NAME
 ns.state = {
     currentMeasure = nil,
     status = "YELLOW",
-    mismatchText = "No measure selected",
+    mismatchText = L["No measure selected"],
     lastUpdate = 0,
     activePlayers = {},
     lastPingTime = 0,
@@ -40,7 +42,7 @@ ns.frame = CreateFrame("Frame")
 
 -- Utility functions
 function ns.Print(msg)
-    DEFAULT_CHAT_FRAME:AddMessage("|cff99ccffBeledar Orchestra:|r " .. tostring(msg))
+    DEFAULT_CHAT_FRAME:AddMessage("|cff99ccff" .. L["Beledar Orchestra:"] .. "|r " .. tostring(msg))
 end
 
 function ns.GetNpcID(unit)

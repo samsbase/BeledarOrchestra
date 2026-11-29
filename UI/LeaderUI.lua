@@ -1,5 +1,6 @@
 ﻿local _, ns = ...
 
+local L = ns.L
 local ui = ns.ui
 local state = ns.state
 local EMOTES = ns.EMOTES
@@ -37,7 +38,7 @@ function ns.SetStatus(status, text, entries)
         state.lastCompletedMeasure = state.currentMeasure
         BeledarOrchestraDB.LastCompletedMeasure = state.currentMeasure
         if ui.lastMeasureText then
-            ui.lastMeasureText:SetText("Last Completed: " .. tostring(state.lastCompletedMeasure))
+            ui.lastMeasureText:SetText(L["Last Completed: %s"]:format(tostring(state.lastCompletedMeasure)))
         end
     end
 
@@ -70,7 +71,7 @@ function ns.EnsureMismatchWidgets()
 
     local title = container:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     title:SetPoint("TOPLEFT", 0, 0)
-    title:SetText("Aura differences")
+    title:SetText(L["Aura differences"])
     ui.mismatchTitle = title
 
     local row = CreateFrame("Frame", nil, container)
@@ -153,7 +154,7 @@ function ns.OpenEmoteDropdown(anchor, measure, slotIndex)
 
     if MenuUtil and MenuUtil.CreateContextMenu then
         MenuUtil.CreateContextMenu(anchor, function(owner, rootDescription)
-            rootDescription:CreateTitle("Assign Emote for Slot " .. slotIndex)
+            rootDescription:CreateTitle(L["Assign Emote for Slot %d"]:format(slotIndex))
             for _, token in ipairs(tokens) do
                 local data = EMOTES[token]
                 rootDescription:CreateButton(data.display or token, function()
@@ -173,7 +174,7 @@ function ns.OpenEmoteDropdown(anchor, measure, slotIndex)
         end)
     else
         local menu = {
-            { text = "Assign Emote for Slot " .. slotIndex, isTitle = true, notCheckable = true },
+            { text = L["Assign Emote for Slot %d"]:format(slotIndex), isTitle = true, notCheckable = true },
         }
         for _, token in ipairs(tokens) do
             local data = EMOTES[token]
@@ -281,7 +282,7 @@ local function CreateAssignmentGrid(parent)
 
     local title = container:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     title:SetPoint("BOTTOMLEFT", container, "TOPLEFT", 0, 2)
-    title:SetText("Assigned Emotes")
+    title:SetText(L["Assigned Emotes"])
     ui.assignmentTitle = title
 
     ui.assignmentSlots = {}
@@ -345,17 +346,17 @@ local function CreateAssignmentGrid(parent)
             local members = ns.GetSortedRaidMembers()
             local member = members[self.slotIndex]
             GameTooltip:SetOwner(self, "ANCHOR_TOP")
-            GameTooltip:AddLine("Slot " .. self.slotIndex)
+            GameTooltip:AddLine(L["Slot %d"]:format(self.slotIndex))
             if member then
-                GameTooltip:AddLine("Player: " .. member.name, 1, 1, 1)
+                GameTooltip:AddLine(L["Player: %s"]:format(member.name), 1, 1, 1)
             end
-            GameTooltip:AddLine("Emote: " .. (emote.display or token), 1, 0.82, 0)
+            GameTooltip:AddLine(L["Emote: %s"]:format(emote.display or token), 1, 0.82, 0)
             local isOverride = BeledarOrchestraDB.Overrides and BeledarOrchestraDB.Overrides[measure] and BeledarOrchestraDB.Overrides[measure][self.slotIndex]
             if isOverride then
-                GameTooltip:AddLine("(Modified by leader)", 1, 0.5, 0)
+                GameTooltip:AddLine(L["(Modified by leader)"], 1, 0.5, 0)
             end
             if ns.IsLeaderOrAssist() then
-                GameTooltip:AddLine("|cff00ff00Click to change|r")
+                GameTooltip:AddLine("|cff00ff00" .. L["Click to change"] .. "|r")
             end
             GameTooltip:Show()
         end)
@@ -380,7 +381,7 @@ local function CreateVersionGrid(parent)
 
     local title = container:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     title:SetPoint("BOTTOMLEFT", container, "TOPLEFT", 0, 2)
-    title:SetText("Addon Versions")
+    title:SetText(L["Addon Versions"])
     ui.versionTitle = title
 
     ui.versionSlots = {}
@@ -420,7 +421,7 @@ local function CreateVersionGrid(parent)
             if self.playerName then
                 GameTooltip:SetOwner(self, "ANCHOR_TOP")
                 GameTooltip:AddLine(self.playerName)
-                GameTooltip:AddLine("Version: " .. (self.version or "|cffff0000Missing|r"), 1, 1, 1)
+                GameTooltip:AddLine(L["Version: %s"]:format(self.version or ("|cffff0000" .. L["Missing"] .. "|r")), 1, 1, 1)
                 GameTooltip:Show()
             end
         end)
@@ -434,7 +435,7 @@ end
 -- Measure set/retry
 function ns.SetMeasure(measure, silent)
     if measure and (measure < 1 or measure > MAX_MEASURES) then
-        Print("Measure must be between 1 and 25.")
+        Print(L["Measure must be between 1 and 25."])
         return
     end
 
@@ -449,7 +450,7 @@ function ns.SetMeasure(measure, silent)
     ns.frame:UnregisterEvent("PLAYER_STOPPED_MOVING")
 
     if ui.measureLabel then
-        ui.measureLabel:SetText(measure and ("Measure " .. measure) or "No measure")
+        ui.measureLabel:SetText(measure and L["Measure %d"]:format(measure) or L["No measure"])
     end
 
     if ui.gridButtons then
@@ -479,7 +480,7 @@ function ns.RetryMeasure()
     state.countdownEndTime = nil
 
     if not state.currentMeasure then
-        Print("No measure selected.")
+        Print(L["No measure selected."])
     else
         state.performedEmotes = {}
         state.danceMoving = {}
@@ -511,9 +512,9 @@ function ns.ValidateTarget()
         local now = GetTime()
         local elapsed = now - state.lastPingTime
         if elapsed < 5 then
-            ui.addonStatusText:SetText(string.format("Checking addon... (%.1fs)", 5 - elapsed))
+            ui.addonStatusText:SetText(L["Checking addon... (%.1fs)"]:format(5 - elapsed))
         else
-            ui.addonStatusText:SetText("Check complete.")
+            ui.addonStatusText:SetText(L["Check complete."])
         end
     end
 
@@ -551,39 +552,39 @@ function ns.ValidateTarget()
     ns.UpdateAssignmentGrid(members)
 
     if not state.currentMeasure then
-        ns.SetStatus("YELLOW", "No measure selected", {})
+        ns.SetStatus("YELLOW", L["No measure selected"], {})
         return
     end
 
     if not ns.IsTargetNpc("target") then
-        ns.SetStatus("YELLOW", "Target the Divine Flame of Beledar", {})
+        ns.SetStatus("YELLOW", L["Target the Divine Flame of Beledar"], {})
         return
     end
 
     local expected = ns.BuildExpectedCounts(state.currentMeasure)
     if next(expected) == nil then
-        ns.SetStatus("YELLOW", "Selected measure only contains placeholders", {})
+        ns.SetStatus("YELLOW", L["Selected measure only contains placeholders"], {})
         return
     end
 
     local observed, anyAura = ns.BuildObservedCounts()
     if not anyAura then
-        ns.SetStatus("RED", "No helpful auras on target", ns.BuildMismatchEntries(expected, observed))
+        ns.SetStatus("RED", L["No helpful auras on target"], ns.BuildMismatchEntries(expected, observed))
         return
     end
 
     if ns.CountsEqual(expected, observed) then
-        ns.SetStatus("GREEN", "Ready to bow", {})
+        ns.SetStatus("GREEN", L["Ready to bow"], {})
     else
-        ns.SetStatus("RED", "Aura mismatch", ns.BuildMismatchEntries(expected, observed))
+        ns.SetStatus("RED", L["Aura mismatch"], ns.BuildMismatchEntries(expected, observed))
     end
 end
 
 -- Static popup dialogs
 StaticPopupDialogs["BELEDAR_SAVE_SET"] = {
-    text = "Enter name for the assignment set:",
-    button1 = "Save",
-    button2 = "Cancel",
+    text = L["Enter name for the assignment set:"],
+    button1 = L["Save"],
+    button2 = L["Cancel"],
     hasEditBox = 1,
     maxLetters = 32,
     OnAccept = function(self)
@@ -592,7 +593,7 @@ StaticPopupDialogs["BELEDAR_SAVE_SET"] = {
         if name and name ~= "" then
             local m = state.currentMeasure
             if not m then
-                Print("No measure selected. Cannot save set.")
+                Print(L["No measure selected. Cannot save set."])
                 return
             end
             BeledarOrchestraDB.SavedSets = BeledarOrchestraDB.SavedSets or {}
@@ -604,7 +605,7 @@ StaticPopupDialogs["BELEDAR_SAVE_SET"] = {
                 end
             end
             BeledarOrchestraDB.SavedSets[m][name] = copy
-            Print("Saved assignments for measure " .. m .. " as '" .. name .. "'")
+            Print(L["Saved assignments for measure %d as '%s'"]:format(m, name))
         end
     end,
     EditBoxOnEnterPressed = function(self)
@@ -618,9 +619,9 @@ StaticPopupDialogs["BELEDAR_SAVE_SET"] = {
 }
 
 StaticPopupDialogs["BELEDAR_IMPORT_SET"] = {
-    text = "Paste exported sets string to import:",
-    button1 = "Import",
-    button2 = "Cancel",
+    text = L["Paste exported sets string to import:"],
+    button1 = L["Import"],
+    button2 = L["Cancel"],
     hasEditBox = 1,
     maxLetters = 0,
     OnShow = function(self)
@@ -636,9 +637,9 @@ StaticPopupDialogs["BELEDAR_IMPORT_SET"] = {
             for _, sets in pairs(saved) do
                 for _ in pairs(sets) do count = count + 1 end
             end
-            Print("Imported " .. count .. " saved assignment set(s).")
+            Print(L["Imported %d saved assignment set(s)."]:format(count))
         else
-            Print("Invalid import string.")
+            Print(L["Invalid import string."])
         end
     end,
     EditBoxOnEnterPressed = function(self)
@@ -652,14 +653,14 @@ StaticPopupDialogs["BELEDAR_IMPORT_SET"] = {
 }
 
 StaticPopupDialogs["BELEDAR_DELETE_SET"] = {
-    text = "Delete assignment set '%s' for measure %d?",
-    button1 = "Delete",
-    button2 = "Cancel",
+    text = L["Delete assignment set '%s' for measure %d?"],
+    button1 = L["Delete"],
+    button2 = L["Cancel"],
     OnAccept = function(self, data)
         if data and data.measure and data.name then
             if BeledarOrchestraDB.SavedSets and BeledarOrchestraDB.SavedSets[data.measure] then
                 BeledarOrchestraDB.SavedSets[data.measure][data.name] = nil
-                Print("Deleted set '" .. data.name .. "' for measure " .. data.measure)
+                Print(L["Deleted set '%s' for measure %d"]:format(data.name, data.measure))
             end
         end
     end,
@@ -681,7 +682,7 @@ function ns.CreateLeaderUI()
 
     local title = main:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 14, -14)
-    title:SetText("Beledar Orchestra Conductor")
+    title:SetText(L["Beledar Orchestra Conductor"])
 
     local versionText = main:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     versionText:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -2)
@@ -689,12 +690,12 @@ function ns.CreateLeaderUI()
 
     local measureLabel = main:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     measureLabel:SetPoint("TOPLEFT", 14, -42)
-    measureLabel:SetText("No measure")
+    measureLabel:SetText(L["No measure"])
     ui.measureLabel = measureLabel
 
     local lastMeasureText = main:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     lastMeasureText:SetPoint("TOPLEFT", measureLabel, "BOTTOMLEFT", 0, -2)
-    lastMeasureText:SetText("Last Completed: " .. (state.lastCompletedMeasure or "None"))
+    lastMeasureText:SetText(L["Last Completed: %s"]:format(state.lastCompletedMeasure or L["None"]))
     ui.lastMeasureText = lastMeasureText
 
     local light = CreateFrame("Frame", nil, main)
@@ -710,7 +711,7 @@ function ns.CreateLeaderUI()
     statusText:SetPoint("RIGHT", light, "LEFT", -8, 0)
     statusText:SetWidth(260)
     statusText:SetJustifyH("RIGHT")
-    statusText:SetText("No measure selected")
+    statusText:SetText(L["No measure selected"])
     ui.statusText = statusText
 
     -- Measure selection grid (5x5)
@@ -730,7 +731,7 @@ function ns.CreateLeaderUI()
             btn:SetText(measureIndex)
             btn:SetScript("OnClick", function()
                 if not ns.IsLeaderOrAssist() then
-                    Print("Only raid leader or assist should change measures.")
+                    Print(L["Only raid leader or assist should change measures."])
                     return
                 end
                 ns.SetMeasure(measureIndex)
@@ -751,13 +752,13 @@ function ns.CreateLeaderUI()
     local btnAssign = CreateFrame("Button", nil, main, "UIPanelButtonTemplate")
     btnAssign:SetSize(toggleW, 22)
     btnAssign:SetPoint("TOPLEFT", toggleStartX, -435)
-    btnAssign:SetText("Assignments")
+    btnAssign:SetText(L["Assignments"])
     ui.btnAssign = btnAssign
 
     local btnVersion = CreateFrame("Button", nil, main, "UIPanelButtonTemplate")
     btnVersion:SetSize(toggleW, 22)
     btnVersion:SetPoint("LEFT", btnAssign, "RIGHT", toggleGap, 0)
-    btnVersion:SetText("Versions")
+    btnVersion:SetText(L["Versions"])
     ui.btnVersion = btnVersion
 
     CreateAssignmentGrid(main)
@@ -766,10 +767,10 @@ function ns.CreateLeaderUI()
     local checkButton = CreateFrame("Button", nil, main, "UIPanelButtonTemplate")
     checkButton:SetSize(120, 22)
     checkButton:SetPoint("LEFT", btnVersion, "RIGHT", 10, 0)
-    checkButton:SetText("Check Versions")
+    checkButton:SetText(L["Check Versions"])
     checkButton:SetScript("OnClick", function()
         if not IsInGroup() then
-            Print("You are not in a group.")
+            Print(L["You are not in a group."])
             return
         end
         ns.SendPing()
@@ -859,7 +860,7 @@ function ns.CreateLeaderUI()
     local btnSave = CreateFrame("Button", nil, main, "UIPanelButtonTemplate")
     btnSave:SetSize(mgmtBtnW, 22)
     btnSave:SetPoint("BOTTOMLEFT", mgmtStartX, mgmtY)
-    btnSave:SetText("Save")
+    btnSave:SetText(L["Save"])
     btnSave:SetScript("OnClick", function()
         StaticPopup_Show("BELEDAR_SAVE_SET")
     end)
@@ -868,12 +869,12 @@ function ns.CreateLeaderUI()
     local btnLoad = CreateFrame("Button", nil, main, "UIPanelButtonTemplate")
     btnLoad:SetSize(mgmtBtnW, 22)
     btnLoad:SetPoint("LEFT", btnSave, "RIGHT", mgmtGap, 0)
-    btnLoad:SetText("Load")
+    btnLoad:SetText(L["Load"])
     ui.btnLoad = btnLoad
     btnLoad:SetScript("OnClick", function(self)
         local m = state.currentMeasure
         if not m then
-            Print("Select a measure first to load sets for it.")
+            Print(L["Select a measure first to load sets for it."])
             return
         end
 
@@ -884,9 +885,9 @@ function ns.CreateLeaderUI()
 
         if MenuUtil and MenuUtil.CreateContextMenu then
             MenuUtil.CreateContextMenu(self, function(owner, rootDescription)
-                rootDescription:CreateTitle("Load Set for Measure " .. m)
+                rootDescription:CreateTitle(L["Load Set for Measure %d"]:format(m))
                 if #names == 0 then
-                    rootDescription:CreateButton("No sets saved", function() end):SetEnabled(false)
+                    rootDescription:CreateButton(L["No sets saved"], function() end):SetEnabled(false)
                     return
                 end
                 for _, name in ipairs(names) do
@@ -898,7 +899,7 @@ function ns.CreateLeaderUI()
                             for s, token in pairs(set) do
                                 BeledarOrchestraDB.Overrides[m][s] = token
                             end
-                            Print("Loaded assignments for measure " .. m .. " from '" .. name .. "'")
+                            Print(L["Loaded assignments for measure %d from '%s'"]:format(m, name))
                             if IsInGroup() and ns.IsLeaderOrAssist() then
                                 local channel = IsInRaid() and "RAID" or "PARTY"
                                 C_ChatInfo.SendAddonMessage(PREFIX, "CLEAR_MEASURE:" .. m, channel)
@@ -911,17 +912,17 @@ function ns.CreateLeaderUI()
                             ns.ValidateTarget()
                         end
                     end)
-                    node:CreateButton("Delete", function()
+                    node:CreateButton(L["Delete"], function()
                         StaticPopup_Show("BELEDAR_DELETE_SET", name, m, { measure = m, name = name })
                     end)
                 end
             end)
         else
             local menu = {
-                { text = "Load Set for Measure " .. m, isTitle = true, notCheckable = true },
+                { text = L["Load Set for Measure %d"]:format(m), isTitle = true, notCheckable = true },
             }
             if #names == 0 then
-                table.insert(menu, { text = "No sets saved", notCheckable = true, disabled = true })
+                table.insert(menu, { text = L["No sets saved"], notCheckable = true, disabled = true })
             else
                 for _, name in ipairs(names) do
                     table.insert(menu, {
@@ -934,7 +935,7 @@ function ns.CreateLeaderUI()
                                 for s, token in pairs(set) do
                                     BeledarOrchestraDB.Overrides[m][s] = token
                                 end
-                                Print("Loaded assignments for measure " .. m .. " from '" .. name .. "'")
+                                Print(L["Loaded assignments for measure %d from '%s'"]:format(m, name))
                                 if IsInGroup() and ns.IsLeaderOrAssist() then
                                     local channel = IsInRaid() and "RAID" or "PARTY"
                                     C_ChatInfo.SendAddonMessage(PREFIX, "CLEAR_MEASURE:" .. m, channel)
@@ -951,7 +952,7 @@ function ns.CreateLeaderUI()
                         hasArrow = true,
                         menuList = {
                             {
-                                text = "Delete",
+                                text = L["Delete"],
                                 func = function()
                                     StaticPopup_Show("BELEDAR_DELETE_SET", name, m, { measure = m, name = name })
                                 end,
@@ -973,10 +974,10 @@ function ns.CreateLeaderUI()
     local btnClear = CreateFrame("Button", nil, main, "UIPanelButtonTemplate")
     btnClear:SetSize(clearBtnW, 22)
     btnClear:SetPoint("LEFT", btnLoad, "RIGHT", mgmtGap, 0)
-    btnClear:SetText("Clear Manual Assigns")
+    btnClear:SetText(L["Clear Manual Assigns"])
     btnClear:SetScript("OnClick", function()
         BeledarOrchestraDB.Overrides = {}
-        Print("Cleared all manual overrides.")
+        Print(L["Cleared all manual overrides."])
         if IsInGroup() and ns.IsLeaderOrAssist() then
             local channel = IsInRaid() and "RAID" or "PARTY"
             C_ChatInfo.SendAddonMessage(PREFIX, "CLEAR_OVERRIDES", channel)
@@ -997,12 +998,12 @@ function ns.CreateLeaderUI()
     local btnExport = CreateFrame("Button", nil, main, "UIPanelButtonTemplate")
     btnExport:SetSize(expImpBtnW, 22)
     btnExport:SetPoint("BOTTOMLEFT", expImpStartX, expImpY)
-    btnExport:SetText("Export")
+    btnExport:SetText(L["Export"])
     ui.btnExport = btnExport
     btnExport:SetScript("OnClick", function()
         local str = ns.ExportOverrides()
         if str == "" then
-            Print("No saved assignment sets to export.")
+            Print(L["No saved assignment sets to export."])
             return
         end
         if not ui.exportFrame then
@@ -1021,7 +1022,7 @@ function ns.CreateLeaderUI()
             ef:EnableMouse(true)
             local efTitle = ef:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
             efTitle:SetPoint("TOP", 0, -10)
-            efTitle:SetText("Copy the export string below (Ctrl+C):")
+            efTitle:SetText(L["Copy the export string below (Ctrl+C):"])
             local scroll = CreateFrame("ScrollFrame", "BeledarExportScroll", ef, "UIPanelScrollFrameTemplate")
             scroll:SetPoint("TOPLEFT", 12, -30)
             scroll:SetPoint("BOTTOMRIGHT", -30, 36)
@@ -1035,7 +1036,7 @@ function ns.CreateLeaderUI()
             local closeBtn = CreateFrame("Button", nil, ef, "UIPanelButtonTemplate")
             closeBtn:SetSize(80, 22)
             closeBtn:SetPoint("BOTTOM", 0, 8)
-            closeBtn:SetText("Close")
+            closeBtn:SetText(L["Close"])
             closeBtn:SetScript("OnClick", function() ef:Hide() end)
             local efClose = CreateFrame("Button", nil, ef, "UIPanelCloseButton")
             efClose:SetPoint("TOPRIGHT", 0, 0)
@@ -1050,7 +1051,7 @@ function ns.CreateLeaderUI()
     local btnImport = CreateFrame("Button", nil, main, "UIPanelButtonTemplate")
     btnImport:SetSize(expImpBtnW, 22)
     btnImport:SetPoint("LEFT", btnExport, "RIGHT", expImpGap, 0)
-    btnImport:SetText("Import")
+    btnImport:SetText(L["Import"])
     btnImport:SetScript("OnClick", function()
         StaticPopup_Show("BELEDAR_IMPORT_SET")
     end)
@@ -1065,21 +1066,21 @@ function ns.CreateLeaderUI()
     local bowButton = CreateFrame("Button", nil, main, "UIPanelButtonTemplate")
     bowButton:SetSize(actionBtnW, 36)
     bowButton:SetPoint("BOTTOMLEFT", actionStartX, 12)
-    bowButton:SetText("Lock in (Bow)")
+    bowButton:SetText(L["Lock in (Bow)"])
     bowButton:SetScript("OnClick", ns.PressBow)
     ui.bowButton = bowButton
 
     local startButton = CreateFrame("Button", nil, main, "UIPanelButtonTemplate")
     startButton:SetSize(actionBtnW, 36)
     startButton:SetPoint("LEFT", bowButton, "RIGHT", actionGap, 0)
-    startButton:SetText("Start")
+    startButton:SetText(L["Start"])
     startButton:SetScript("OnClick", function()
         if not ns.IsLeaderOrAssist() then
-            Print("Only raid leader or assist can start.")
+            Print(L["Only raid leader or assist can start."])
             return
         end
         if not state.currentMeasure then
-            Print("Select a measure first.")
+            Print(L["Select a measure first."])
             return
         end
         local dur = state.countdownDuration
@@ -1099,17 +1100,17 @@ function ns.CreateLeaderUI()
         end
         ns.UpdatePlayerPanel()
         ns.UpdateAssignmentGrid()
-        Print("Measure " .. state.currentMeasure .. " countdown started! (" .. dur .. "s)")
+        Print(L["Measure %d countdown started! (%ds)"]:format(state.currentMeasure, dur))
     end)
     ui.startButton = startButton
 
     local retryButton = CreateFrame("Button", nil, main, "UIPanelButtonTemplate")
     retryButton:SetSize(actionBtnW, 36)
     retryButton:SetPoint("LEFT", startButton, "RIGHT", actionGap, 0)
-    retryButton:SetText("Retry")
+    retryButton:SetText(L["Retry"])
     retryButton:SetScript("OnClick", function()
         if not ns.IsLeaderOrAssist() then
-            Print("Only raid leader or assist can retry.")
+            Print(L["Only raid leader or assist can retry."])
             return
         end
         ns.RetryMeasure()
@@ -1119,10 +1120,10 @@ function ns.CreateLeaderUI()
     local countdownButton = CreateFrame("Button", nil, main, "UIPanelButtonTemplate")
     countdownButton:SetSize(actionBtnW, 36)
     countdownButton:SetPoint("LEFT", retryButton, "RIGHT", actionGap, 0)
-    countdownButton:SetText("Countdown 5s")
+    countdownButton:SetText(L["Countdown 5s"])
     countdownButton:SetScript("OnClick", function()
         if not ns.IsLeaderOrAssist() then
-            Print("Only raid leader or assist can start a countdown.")
+            Print(L["Only raid leader or assist can start a countdown."])
             return
         end
         local dur = 5

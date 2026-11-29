@@ -1,5 +1,6 @@
 ﻿local _, ns = ...
 
+local L = ns.L
 local ui = ns.ui
 local state = ns.state
 local EMOTES = ns.EMOTES
@@ -29,11 +30,11 @@ function ns.UpdatePlayerPanel()
     local emote = EMOTES[token] or EMOTES.PLACEHOLDER
 
     if ui.playerMeasureText then
-        ui.playerMeasureText:SetText(state.currentMeasure and ("Measure " .. state.currentMeasure) or "Waiting for measure")
+        ui.playerMeasureText:SetText(state.currentMeasure and L["Measure %d"]:format(state.currentMeasure) or L["Waiting for measure"])
     end
 
     if ui.playerSlotText then
-        ui.playerSlotText:SetText(slot and ("Raid slot " .. slot) or "No raid slot")
+        ui.playerSlotText:SetText(slot and L["Raid slot %d"]:format(slot) or L["No raid slot"])
     end
 
     if ui.playerModifiedText then
@@ -54,39 +55,39 @@ function ns.UpdatePlayerPanel()
 
         if state.measureLocked then
             if danceNeedsMove then
-                ui.playerButton:SetText("Move!")
+                ui.playerButton:SetText(L["Move!"])
                 ui.playerButton:SetEnabled(false)
                 ui.playerButton:SetAlpha(0.8)
             elseif danceNeedsStop then
-                ui.playerButton:SetText("Stop Moving!")
+                ui.playerButton:SetText(L["Stop Moving!"])
                 ui.playerButton:SetEnabled(false)
                 ui.playerButton:SetAlpha(0.8)
             elseif danceFinished then
-                ui.playerButton:SetText("Done!")
+                ui.playerButton:SetText(L["Done!"])
                 ui.playerButton:SetEnabled(false)
                 ui.playerButton:SetAlpha(0.5)
             else
-                ui.playerButton:SetText("Done!")
+                ui.playerButton:SetText(L["Done!"])
                 ui.playerButton:SetEnabled(false)
                 ui.playerButton:SetAlpha(0.5)
             end
         elseif not state.currentMeasure then
-            ui.playerButton:SetText("No measure")
+            ui.playerButton:SetText(L["No measure"])
             ui.playerButton:SetEnabled(false)
             ui.playerButton:SetAlpha(0.6)
         elseif not slot then
-            ui.playerButton:SetText("No raid slot")
+            ui.playerButton:SetText(L["No raid slot"])
             ui.playerButton:SetEnabled(false)
             ui.playerButton:SetAlpha(0.6)
         elseif token == "PLACEHOLDER" then
-            ui.playerButton:SetText("Placeholder")
+            ui.playerButton:SetText(L["Placeholder"])
             ui.playerButton:SetEnabled(false)
             ui.playerButton:SetAlpha(0.6)
         elseif not state.measureStarted then
             if state.countdownEndTime then
                 local remaining = state.countdownEndTime - GetTime()
                 if remaining > 0 then
-                    ui.playerButton:SetText(string.format("Get ready... %d", math.ceil(remaining)))
+                    ui.playerButton:SetText(L["Get ready... %d"]:format(math.ceil(remaining)))
                     ui.playerButton:SetEnabled(false)
                     ui.playerButton:SetAlpha(0.8)
                 else
@@ -98,7 +99,7 @@ function ns.UpdatePlayerPanel()
                     ui.playerButton:SetAlpha(1)
                 end
             else
-                ui.playerButton:SetText(emote.display .. " (waiting)")
+                ui.playerButton:SetText(L["%s (waiting)"]:format(emote.display))
                 ui.playerButton:SetEnabled(false)
                 ui.playerButton:SetAlpha(0.6)
             end
@@ -124,11 +125,11 @@ function ns.PressPlayerEmote()
     end
 
     if not slot then
-        Print("Cannot emote: no raid slot found.")
+        Print(L["Cannot emote: no raid slot found."])
         return
     end
     if not measure then
-        Print("Cannot emote: no measure selected.")
+        Print(L["Cannot emote: no measure selected."])
         return
     end
 
@@ -138,25 +139,25 @@ function ns.PressPlayerEmote()
             state.measureStarted = true
             state.countdownEndTime = nil
         else
-            Print("Cannot emote: leader has not started the countdown yet.")
+            Print(L["Cannot emote: leader has not started the countdown yet."])
             return
         end
     end
 
     if state.measureLocked then
-        Print("Measure already performed. Wait for a new measure or leader retry.")
+        Print(L["Measure already performed. Wait for a new measure or leader retry."])
         return
     end
 
     local token = ns.GetMeasureEmote(measure, slot)
     if not token or token == "PLACEHOLDER" then
-        Print("Cannot emote: slot " .. slot .. " has no assignment for measure " .. measure .. ".")
+        Print(L["Cannot emote: slot %d has no assignment for measure %d."]:format(slot, measure))
         return
     end
 
     local emote = EMOTES[token]
     if not emote or not emote.command then
-        Print("Cannot emote: unknown emote token '" .. tostring(token) .. "'.")
+        Print(L["Cannot emote: unknown emote token '%s'."]:format(tostring(token)))
         return
     end
 
@@ -193,7 +194,7 @@ function ns.CreatePlayerUI()
 
     local title = playerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     title:SetPoint("TOP", 0, -14)
-    title:SetText("Beledar Assignment")
+    title:SetText(L["Beledar Assignment"])
 
     local versionText = playerFrame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     versionText:SetPoint("TOPLEFT", playerFrame, "TOPLEFT", 8, -10)
@@ -201,17 +202,17 @@ function ns.CreatePlayerUI()
 
     local measureText = playerFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     measureText:SetPoint("TOP", title, "BOTTOM", 0, -10)
-    measureText:SetText("Waiting for measure")
+    measureText:SetText(L["Waiting for measure"])
     ui.playerMeasureText = measureText
 
     local slotText = playerFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     slotText:SetPoint("TOP", measureText, "BOTTOM", 0, -8)
-    slotText:SetText("No raid slot")
+    slotText:SetText(L["No raid slot"])
     ui.playerSlotText = slotText
 
     local modifiedText = playerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     modifiedText:SetPoint("TOP", slotText, "BOTTOM", 0, -2)
-    modifiedText:SetText("|cffffff00(Modified by leader)|r")
+    modifiedText:SetText("|cffffff00" .. L["(Modified by leader)"] .. "|r")
     modifiedText:Hide()
     ui.playerModifiedText = modifiedText
 
@@ -219,7 +220,7 @@ function ns.CreatePlayerUI()
     button:SetSize(180, 44)
     button:SetPoint("BOTTOM", 0, 14)
     button:SetScript("OnClick", ns.PressPlayerEmote)
-    button:SetText("No measure")
+    button:SetText(L["No measure"])
     button:Show()
     ui.playerButton = button
 

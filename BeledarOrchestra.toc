@@ -1,9 +1,13 @@
 ﻿## Interface: 120105
 ## Title: Beledar Orchestra
+## Title-zhCN: 贝雷达尔合唱团
 ## Notes: Raid coordination helper for the Hallowfall flame puzzle.
+## Notes-zhCN: 为陨圣峪贝雷达尔的神圣烈焰谜题提供团队协调。
 ## Author: Samsbase
-## Version: 0.4.31
+## Version: 0.5.0
 ## SavedVariables: BeledarOrchestraDB
+locales\enUS.lua
+locales\zhCN.lua
 Measures.lua
 Core.lua
 Data.lua

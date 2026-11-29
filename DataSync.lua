@@ -18,6 +18,7 @@
 -- =============================================================
 do
     local Print = ns.Print
+    local L = ns.L
     local RAID_SLOTS = ns.RAID_SLOTS
     local MAX_MEASURES = ns.MAX_MEASURES
 
@@ -132,7 +133,7 @@ do
         ns.MEASURES = decoded
         BeledarOrchestraDB.syncedMeasures = { boVersion = boVersion, data = rawData }
         ds_effectiveVersion = boVersion
-        Print("Measures updated from " .. senderShort .. ".")
+        Print(L["Measures updated from %s."]:format(senderShort))
     end
 
     local function DS_LoadSaved()
